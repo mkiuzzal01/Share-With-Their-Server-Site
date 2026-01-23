@@ -27,3 +27,17 @@ const verifyToken = (req, res, next) => {
   });
 };
 
+//local database
+// const uri = "mongodb://localhost:27017/";
+
+const uri = `mongodb+srv://${process.env.DB_NAME}:${process.env.DB_PASS}@cluster0.rbychrh.mongodb.net/?appName=Cluster0`;
+
+const client = new MongoClient(uri, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  },
+});
+
+async function run() {

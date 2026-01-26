@@ -52,6 +52,24 @@ async function run() {
     const cashInCollection = database.collection("Cash_In");
     const cashOutCollection = database.collection("Cash_Out");
 
+    // ========================= All Get Request =======================================
+
+    //On Auth Observer Set
+    app.get("/user/:emailOrPhone", verifyToken, async (req, res) => {
+      const { emailOrPhone } = req.params;
+
+      let user;
+      if (emailOrPhone.includes("@")) {
+        user = await usersCollection.findOne({ Email: emailOrPhone });
+      } else {
+        user = await usersCollection.findOne({ Phone: emailOrPhone });
+      }
+      if (!user) {
+        return res.status(404).send({ message: "User not found" });
+      }
+      res.send(user);
+    });
+
 
   } finally {
   }

@@ -41,3 +41,19 @@ const client = new MongoClient(uri, {
 });
 
 async function run() {
+  try {
+    await client.connect();
+
+    const database = client.db("ShareWithTheir");
+    const usersCollection = database.collection("users");
+    const transactionCollection = database.collection("Total-Transaction");
+    const requestCollection = database.collection("RequestWithAgent");
+    const sendMoneyCollection = database.collection("Send_Money");
+    const cashInCollection = database.collection("Cash_In");
+    const cashOutCollection = database.collection("Cash_Out");
+
+
+  } finally {
+  }
+}
+run().catch(console.dir);

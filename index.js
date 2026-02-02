@@ -70,6 +70,12 @@ async function run() {
       res.send(user);
     });
 
+    //All Users
+    app.get("/users", verifyToken, async (req, res) => {
+      const result = await usersCollection.find().toArray();
+      res.send(result);
+    });
+
 
   } finally {
   }

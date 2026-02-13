@@ -76,6 +76,33 @@ async function run() {
       res.send(result);
     });
 
+    // All Transaction History
+    app.get("/Transaction-History", verifyToken, async (req, res) => {
+      const search = req.query.search;
+
+      let query = {};
+      if (search) {
+        query = {
+          Email: { $regex: search, $options: "i" },
+        };
+      }
+
+      const send_Money = await sendMoneyCollection
+        .find(query)
+        .sort({ time: -1 })
+        .toArray();
+      const cash_In = await cashInCollection
+        .find(query)
+        .sort({ time: -1 })
+        .toArray();
+      const cash_Out = await cashOutCollection
+        .find(query)
+        .sort({ time: -1 })
+        .toArray();
+      const result = send_Money.concat(cash_In, cash_Out);
+      res.send(result);
+    });
+
 
   } finally {
   }

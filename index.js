@@ -103,6 +103,44 @@ async function run() {
       res.send(result);
     });
 
+    // Transaction History by Email
+    app.get("/transaction/:email", verifyToken, async (req, res) => {
+      const { email } = req.params;
+      try {
+        const find = await usersCollection.findOne({ Email: email });
+
+        let limit = 0;
+        if (find.Role === "User") {
+          limit = 10;
+        }
+        if (find.Role === "Agent") {
+          limit = 20;
+        }
+
+        const send_Money = await sendMoneyCollection
+          .find({ Sender: email })
+          .sort({ time: -1 })
+          .toArray();
+        const cash_In = await cashInCollection
+          .find({ Receiver: email })
+          .sort({ time: -1 })
+          .toArray();
+
+        const cash_out = await cashOutCollection
+          .find({ Sender: email })
+          .sort({ time: -1 })
+          .toArray();
+
+        const result = [...send_Money, ...cash_In, ...cash_out].splice(
+          0,
+          limit
+        );
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ message: "Server error" });
+      }
+    });
+
 
   } finally {
   }

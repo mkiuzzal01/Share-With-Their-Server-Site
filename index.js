@@ -141,6 +141,16 @@ async function run() {
       }
     });
 
+    //Transaction Management
+    app.get("/Transaction-Management/:email", verifyToken, async (req, res) => {
+      const { email } = req.params;
+      const query = { Agent: email };
+      const result = await requestCollection
+        .find(query)
+        .sort({ time: -1 })
+        .toArray();
+      res.send(result);
+    });
 
   } finally {
   }

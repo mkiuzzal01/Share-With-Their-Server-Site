@@ -178,6 +178,20 @@ async function run() {
       }
     });
 
+    //status Block
+    app.patch("/user-block", verifyToken, async (req, res) => {
+      const { id } = req.body;
+      try {
+        const query = { _id: new ObjectId(id) };
+        const options = { upsert: true };
+        const doc = { $set: { Status: "Blocked" } };
+        await usersCollection.updateOne(query, doc, options);
+        res.send({ message: "User Blocked Successfully" });
+      } catch (error) {
+        res.status(404).send({ message: "Something Wrong" });
+      }
+    });
+
 
   } finally {
   }

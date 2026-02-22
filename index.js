@@ -151,6 +151,33 @@ async function run() {
         .toArray();
       res.send(result);
     });
+    // ========================= All Patch Request ============================
+
+    //status Approve
+    app.patch("/user-Approve", verifyToken, async (req, res) => {
+      const { id } = req.body;
+      try {
+        const find = await usersCollection.findOne({ _id: new ObjectId(id) });
+
+        let setBalance = 0;
+        if (find.Role === "User") {
+          setBalance = 50;
+        }
+        if (find.Role === "Agent") {
+          setBalance = 10000;
+        }
+
+        const query = { _id: new ObjectId(id) };
+        const options = { upsert: true };
+        const doc = { $set: { Status: "Approved", Balance: setBalance } };
+
+        await usersCollection.updateOne(query, doc, options);
+        res.send({ message: "User Approve Successfully" });
+      } catch (error) {
+        res.status(404).send({ message: "Something Wrong" });
+      }
+    });
+
 
   } finally {
   }

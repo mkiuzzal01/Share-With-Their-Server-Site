@@ -246,6 +246,62 @@ async function run() {
       res.send({ message: "Cash Out Approve Successfully" });
     });
 
+    //Cash In
+    app.patch("/requested-cash-in", verifyToken, async (req, res) => {
+      const info = req.body;
+
+      const user = await usersCollection.findOne({ Email: info.Email });
+      const agent = await usersCollection.findOne({ Email: info.Agent });
+
+      if (!user || !agent) {
+        return res.status(404).send({ message: "User or Agent Not Found" });
+      }
+
+      if (info?.Requested_Amount > agent?.Balance) {
+        return res.status(400).send({ message: "Insufficient balance" });
+      }
+
+      try {
+        await usersCollection.updateOne(
+          { Email: info.Email },
+          { $inc: { Balance: +info?.Requested_Amount } }
+        );
+        await usersCollection.updateOne(
+          { Email: info.Agent },
+          { $inc: { Balance: -info?.Requested_Amount } }
+        );
+
+        //add to history
+        const cashIn = {
+          Type: "Cash In",
+          Receiver: user?.Email,
+          Name: agent.Name,
+          Email: agent.Email,
+          Phone: agent.Phone,
+          Received_Amount: info?.Requested_Amount,
+          time: new Date().toLocaleString(),
+        };
+        const cashOut = {
+          Type: "Cash Out",
+          Sender: agent.Email,
+          Name: user.Name,
+          Email: user.Email,
+          Phone: user.Phone,
+          Fee: 0,
+          Sended_Amount: info?.Requested_Amount,
+          time: new Date().toLocaleString(),
+        };
+
+        await cashInCollection.insertOne(cashIn);
+        await cashOutCollection.insertOne(cashOut);
+
+        //delete form history
+        await requestCollection.deleteOne({ _id: new ObjectId(info?._id) });
+        res.send({ message: "Cash In Request Approve Successfully" });
+      } catch (error) {
+        res.status(404).send({ message: error.message });
+      }
+    });
 
   } finally {
   }

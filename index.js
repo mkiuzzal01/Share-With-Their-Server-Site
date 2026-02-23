@@ -192,6 +192,60 @@ async function run() {
       }
     });
 
+    // Cash Outed Request
+    app.patch("/requested-cash-out", verifyToken, async (req, res) => {
+      const info = req.body;
+      const user = await usersCollection.findOne({ Email: info.Email });
+      const agent = await usersCollection.findOne({ Email: info.Agent });
+
+      if (!user || !agent) {
+        return res.status(404).send({ message: "User or Agent Not Found" });
+      }
+
+      // Calculate fee and total deduction
+      const fee = (info?.Cash_Outed_Amount * 1.5) / 100;
+      const totalDeduction = info?.Cash_Outed_Amount + fee;
+
+      //updated balance
+      await usersCollection.updateOne(
+        { _id: new ObjectId(user?._id) },
+        { $inc: { Balance: -totalDeduction } }
+      );
+      await usersCollection.updateOne(
+        { _id: new ObjectId(agent?._id) },
+        { $inc: { Balance: +info?.Cash_Outed_Amount } }
+      );
+
+      //add to history
+      const cash_Out = {
+        Type: "Cash Out",
+        Sender: user.Email,
+        Name: agent.Name,
+        Email: agent.Email,
+        Phone: agent.Phone,
+        Sended_Amount: info?.Cash_Outed_Amount,
+        Fee: fee,
+        time: new Date().toLocaleString(),
+      };
+
+      const cash_In = {
+        Type: "Cash In",
+        Receiver: agent.Email,
+        Name: user.Name,
+        Email: user.Email,
+        Phone: user.Phone,
+        Received_Amount: info?.Cash_Outed_Amount,
+        time: new Date().toLocaleString(),
+      };
+
+      await cashInCollection.insertOne(cash_In);
+      await cashOutCollection.insertOne(cash_Out);
+
+      //delete in request history
+      await requestCollection.deleteOne({ _id: new ObjectId(info._id) });
+      res.send({ message: "Cash Out Approve Successfully" });
+    });
+
 
   } finally {
   }

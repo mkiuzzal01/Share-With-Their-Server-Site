@@ -302,6 +302,47 @@ async function run() {
         res.status(404).send({ message: error.message });
       }
     });
+    // ========================= All Post Request =============================
+    //send money
+    app.post("/send-money", verifyToken, async (req, res) => {
+      const info = req.body;
+
+      // Validate amount
+      const amount = parseFloat(info?.amount);
+      if (amount < 50) {
+        return res
+          .status(400)
+          .send({ message: "Minimum transaction amount is 50 Taka" });
+      }
+
+      // Find sender and receiver
+      const sender = await usersCollection.findOne({
+        Email: info?.user?.Email,
+      });
+
+      let receiver;
+      if (info?.receiver.includes("@")) {
+        receiver = await usersCollection.findOne({
+          Email: info?.receiver,
+        });
+      } else {
+        receiver = await usersCollection.findOne({
+          Phone: info?.receiver,
+        });
+      }
+
+      if (!sender || !receiver) {
+        return res
+          .status(404)
+          .send({ message: "Sender or receiver not found" });
+      }
+
+      if (sender?.Email === receiver?.Email) {
+        return res.status(404).send({ message: "Something Wrong" });
+      }
+
+      // Verify PIN
+      const isPinMatch = await bcrypt.compare(info?.pin, sender?.Pin);
 
   } finally {
   }

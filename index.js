@@ -343,6 +343,34 @@ async function run() {
 
       // Verify PIN
       const isPinMatch = await bcrypt.compare(info?.pin, sender?.Pin);
+      if (!isPinMatch) {
+        return res.status(400).send({ message: "Invalid PIN" });
+      }
+      // Calculate fee and total deduction
+
+      let fee = 0;
+      if (amount > 100) {
+        fee = 5;
+      }
+      const totalDeduction = amount + fee;
+
+      // Check sender's balance
+
+      if (sender.Balance < totalDeduction) {
+        return res.status(400).send({ message: "Insufficient balance" });
+      }
+
+      // Update balances
+      await usersCollection.updateOne(
+        { _id: new ObjectId(sender?._id) },
+        { $inc: { Balance: -totalDeduction } }
+      );
+      await usersCollection.updateOne(
+        { _id: new ObjectId(receiver?._id) },
+        { $inc: { Balance: +amount } }
+      );
+
+      //set transaction history
 
   } finally {
   }

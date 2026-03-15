@@ -371,6 +371,33 @@ async function run() {
       );
 
       //set transaction history
+      const cash_In = {
+        Type: "Cash In",
+        Receiver: receiver.Email,
+        Name: sender.Name,
+        Email: sender.Email,
+        Phone: sender.Phone,
+        Received_Amount: amount,
+        time: new Date().toLocaleString(),
+      };
+
+      const send_Money = {
+        Type: "Send Money",
+        Sender: sender.Email,
+        Name: receiver.Name,
+        Email: receiver.Email,
+        Phone: receiver.Phone,
+        Sended_Amount: amount,
+        Fee: totalDeduction - amount,
+        time: new Date().toLocaleString(),
+      };
+
+      await cashInCollection.insertOne(cash_In);
+      await sendMoneyCollection.insertOne(send_Money);
+      res.send({ message: "Transaction successful" });
+    });
+
+    //Cash Out
 
   } finally {
   }

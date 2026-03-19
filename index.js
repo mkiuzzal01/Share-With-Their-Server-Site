@@ -428,6 +428,31 @@ async function run() {
       }
 
       // Verify PIN
+      const isPinMatch = await bcrypt.compare(info?.pin, user.Pin);
+      if (!isPinMatch) {
+        return res.status(400).send({ message: "Invalid PIN" });
+      }
+
+      // Check user's balance
+      if (user.Balance < amount) {
+        return res.status(400).send({ message: "Insufficient balance" });
+      }
+
+      // Set transaction history
+      const doc = {
+        Name: user?.Name,
+        Email: user?.Email,
+        Agent: agent?.Email,
+        Phone: user?.Phone,
+        Cash_Outed_Amount: amount,
+        time: new Date().toLocaleString(),
+      };
+
+      await requestCollection.insertOne(doc);
+      res.send({ message: "Cash out request successful" });
+    });
+
+    //Cash In
 
   } finally {
   }

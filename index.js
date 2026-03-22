@@ -453,6 +453,29 @@ async function run() {
     });
 
     //Cash In
+    app.post("/cash-in", verifyToken, async (req, res) => {
+      const info = req.body;
+
+      const user = await usersCollection.findOne({ Email: info.user?.Email });
+
+      let agent;
+      if (info?.agent.includes("@")) {
+        agent = await usersCollection.findOne({ Email: info?.agent });
+      } else {
+        agent = await usersCollection.findOne({ Phone: info?.agent });
+      }
+
+      if (agent?.Role !== "Agent") {
+        return res.status(404).send({ message: "This is not an agent" });
+      }
+      if (user?.Email === agent?.Email) {
+        return res.status(404).send({ message: "Something Wrong" });
+      }
+      if (!user || !agent) {
+        return res.status(404).send({ message: "User or agent not found" });
+      }
+
+      // Verify PIN
 
   } finally {
   }

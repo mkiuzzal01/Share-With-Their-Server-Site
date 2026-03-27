@@ -476,6 +476,24 @@ async function run() {
       }
 
       // Verify PIN
+      const isPinMatch = await bcrypt.compare(info?.pin, user.Pin);
+      if (!isPinMatch) {
+        return res.status(400).send({ message: "Invalid PIN" });
+      }
+      const amount = parseFloat(info?.amount);
+      const doc = {
+        Name: info.user?.Name,
+        Email: info.user?.Email,
+        Phone: info.user?.Phone,
+        Agent: agent?.Email,
+        Requested_Amount: amount,
+        time: new Date().toLocaleString(),
+      };
+      await requestCollection.insertOne(doc);
+      res.send({ message: "Request send successful" });
+    });
+
+    // Register User
 
   } finally {
   }

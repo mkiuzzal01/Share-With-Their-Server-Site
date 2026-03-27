@@ -494,6 +494,42 @@ async function run() {
     });
 
     // Register User
+    app.post("/register", async (req, res) => {
+      const userInfo = req.body;
+
+      try {
+        const existingPhone = await usersCollection.findOne({
+          Phone: userInfo?.phone,
+        });
+        const existingEmail = await usersCollection.findOne({
+          Email: userInfo?.email,
+        });
+
+        if (existingEmail || existingPhone) {
+          return res
+            .status(404)
+            .send({ message: "Email or phone already exist" });
+        }
+        // Hash the PIN
+        const salt = await bcrypt.genSalt(10);
+        const hashedPin = await bcrypt.hash(userInfo.pin, salt);
+        const newUser = {
+          Name: userInfo.name,
+          Email: userInfo.email,
+          Phone: userInfo.phone,
+          Pin: hashedPin,
+          Status: userInfo.status,
+          Role: userInfo.role,
+          Balance: userInfo.balance,
+        };
+        await usersCollection.insertOne(newUser);
+        res.send({ message: "User registered successfully" });
+      } catch (error) {
+        res.status(404).send({ message: "Something Wrong" });
+      }
+    });
+
+    // Login User
 
   } finally {
   }

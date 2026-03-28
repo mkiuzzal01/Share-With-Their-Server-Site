@@ -530,6 +530,31 @@ async function run() {
     });
 
     // Login User
+    app.post("/login", async (req, res) => {
+      const info = req.body;
+      let user;
+      if (info?.emailOrPhone.includes("@")) {
+        user = await usersCollection.findOne({ Email: info?.emailOrPhone });
+      } else {
+        user = await usersCollection.findOne({ Phone: info?.emailOrPhone });
+      }
+
+      if (!user) {
+        return res.status(400).send({ message: "Invalid credentials" });
+      }
+
+      const isMatch = await bcrypt.compare(info.pin, user.Pin);
+      if (!isMatch) {
+        return res.status(400).send({ message: "Invalid credentials" });
+      }
+
+      const token = jwt.sign(info, process.env.ACCESS_TOKEN, {
+        expiresIn: "1h",
+      });
+
+      res.send({ user, token });
+    });
+
 
   } finally {
   }

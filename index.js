@@ -555,6 +555,13 @@ async function run() {
       res.send({ user, token });
     });
 
+    app.get("/", (req, res) => {
+      res.send("ShareWithTheir server is running");
+    });
+    app.listen(port, () => {
+      console.log("ShareWithTheir Connect With:", port);
+    });
+
 
   } finally {
   }

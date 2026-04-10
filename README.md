@@ -10,3 +10,10 @@ This platform is a cutting-edge Transaction Management System, designed to facil
    
 ## Uses Technology :
 => Front-end: HTML, CSS, Tailwind, JavaScript, React js
+
+=> Backend: Node js, Express js
+
+=> Database: MongoDB
+
+=>Authentication: MongoDB(Custome)
+

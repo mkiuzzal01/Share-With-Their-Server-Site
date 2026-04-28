@@ -24,3 +24,4 @@ Email : admin@gmail.com | Pass : 12345
 => npm install
 
 => Set up Environment Variables
+

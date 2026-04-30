@@ -25,3 +25,4 @@ Email : admin@gmail.com | Pass : 12345
 
 => Set up Environment Variables
 
+=> nodemon index.js
